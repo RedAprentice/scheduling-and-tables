@@ -54,6 +54,10 @@ a { color: var(--link); }
   color: var(--danger-text);
   border-bottom: 1px solid var(--danger-line);
   font-weight: 600;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 30vh;
+  overflow-y: auto;
 }
 
 .banner[data-kind="duplicates"] {

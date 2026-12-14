@@ -140,8 +140,8 @@ function applyTasks(payload) {
   state.version = payload.version; // only after the render, so a render error retries
 }
 
-/** POSTs ops; applies and returns a 200 answer at once, else shows a banner and returns null. */
-async function postOps(ops) {
+/** POSTs ops; applies a 200 answer, else shows a banner (with `typed` text, if any) and returns null. */
+async function postOps(ops, typed = null) {
   let answer = null;
   try {
     answer = await request('/api/ops', {
@@ -160,14 +160,19 @@ async function postOps(ops) {
   }
   const error = answer?.body?.error;
   const reason = answer === null ? 'the server did not answer' : `the server answered ${answer.status}`;
-  setBanner('op', typeof error === 'string' ? error : `Could not save: ${reason}`);
+  if (typed) {
+    const why = typeof error === 'string' ? error : reason;
+    setBanner('op', `Could not save ${typed.label}: ${why}. Your text: ${typed.text}`);
+  } else {
+    setBanner('op', typeof error === 'string' ? error : `Could not save: ${reason}`);
+  }
   requestRender(); // puts back what the server holds
   return null;
 }
 
 /** POSTs ops (see postOps); resolves true when the server applied them. */
-async function sendOps(ops) {
-  return (await postOps(ops)) !== null;
+async function sendOps(ops, typed = null) {
+  return (await postOps(ops, typed)) !== null;
 }
 
 function sayBye() {
@@ -565,7 +570,7 @@ function endEdit() {
   const changed = !cancelled && value !== baseline;
   const shown = changed ? { ...item, [field]: value } : item;
   cell.replaceWith(buildCell(shown, field, rowInfo(shown, table, renderContext())));
-  if (changed) sendOps([{ op: 'set', id: item.id, field, value }]);
+  if (changed) sendOps([{ op: 'set', id: item.id, field, value }], { label: COLUMN_LABELS[field], text: value });
   return changed;
 }
 

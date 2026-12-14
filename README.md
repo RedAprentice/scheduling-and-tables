@@ -23,11 +23,21 @@ pwsh -File scripts/create-shortcut.ps1 -Destination C:\path\to\folder
 
 It prints the path of the `Task Board.lnk` it created.
 
+If the browser puts the board tab to sleep (Edge sleeping tabs, Chrome Memory
+Saver, Firefox tab unloading), the page stops polling and the server exits after
+about a minute. When the tab wakes, the page shows "Server stopped — run the Task
+Board shortcut". Run the shortcut again: it starts a new server and opens the
+board in a new tab. The old tab recovers by itself only if the new server gets
+the same port (it keeps polling and the banner clears); otherwise close it and
+use the new tab.
+
 ## Using the page
 
 - The Now, Stories and Projects tabs are switched by the icons at the bottom.
 - Click a cell to edit it. Status and Focus are dropdowns.
 - `+ Add row` adds an item. The `×` button archives one (nothing is deleted).
+- If a text edit cannot be saved, the red banner shows what you typed so you
+  can copy it.
 - If `data/tasks.json` is changed on disk, for example by hand, the page shows
   the change within about 2 seconds.
 

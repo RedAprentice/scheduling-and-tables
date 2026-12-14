@@ -10,14 +10,17 @@ const APP = 'scheduling-and-tables';
 const REPO = path.dirname(fileURLToPath(import.meta.url));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** True when the board server answers /api/ping on this port. */
+/** True when the board server answers /api/ping with 200 (not 503 while stopping). */
 export function ping(port, timeoutMs = 1000) {
   return new Promise((resolve) => {
     const req = http.get({ host: '127.0.0.1', port, path: '/api/ping?client=launcher', agent: false, timeout: timeoutMs }, (res) => {
       const chunks = [];
       res.on('data', (chunk) => chunks.push(chunk));
       res.on('end', () => {
-        try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')).app === APP); } catch { resolve(false); }
+        try {
+          const sameApp = JSON.parse(Buffer.concat(chunks).toString('utf8')).app === APP;
+          resolve(res.statusCode === 200 && sameApp);
+        } catch { resolve(false); }
       });
       res.on('error', () => resolve(false));
     });

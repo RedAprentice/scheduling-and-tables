@@ -83,3 +83,16 @@ test('ping is false for a closed port within about a second', async () => {
   assert.equal(await ping(port), false);
   assert.ok(Date.now() - began < 1500);
 });
+
+test('ping is false for a 503 from a matching app', async () => {
+  const stub = http.createServer((req, res) => {
+    res.writeHead(503, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ app: APP, stopping: true }));
+  });
+  await new Promise((resolve) => stub.listen(0, '127.0.0.1', resolve));
+  try {
+    assert.equal(await ping(stub.address().port), false);
+  } finally {
+    await new Promise((resolve) => { stub.close(resolve); stub.closeAllConnections(); });
+  }
+});

@@ -235,3 +235,17 @@ test('every response forbids framing', async () => {
     assert.equal(empty.headers['x-frame-options'], 'DENY');
   });
 });
+
+test('ping answers 503 once shutdown has started', async () => {
+  let idleCalls = 0;
+  const overrides = { tickMs: 10, startupGraceMs: 30, heartbeatMs: 1000 };
+  await withServer(overrides, async ({ port, lifecycle }) => {
+    const before = await request(port, { path: '/api/ping' });
+    assert.equal(before.status, 200);
+    for (let i = 0; i < 200 && !lifecycle.stopping(); i++) await sleep(10);
+    assert.equal(idleCalls, 1);
+    const after = await request(port, { path: '/api/ping' });
+    assert.equal(after.status, 503);
+    assert.deepEqual(after.json, { app: 'scheduling-and-tables', stopping: true });
+  }, () => { idleCalls += 1; });
+});

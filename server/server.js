@@ -97,6 +97,7 @@ export async function startServer({
     const route = `${req.method} ${url.pathname}`;
     const client = url.searchParams.get('client');
     if (route === 'GET /api/ping') {
+      if (lifecycle.stopping()) return sendJson(res, 503, { app: APP, stopping: true });
       if (client === 'launcher') lifecycle.seen(client);
       return sendJson(res, 200, { app: APP, pid: process.pid, port: boundPort });
     }

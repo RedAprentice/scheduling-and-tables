@@ -55,5 +55,8 @@ export function createLifecycle({
     timer = null;
   }
 
-  return { seen, bye, tick, start, stop, size: () => clients.size, has: (id) => clients.has(id) };
+  return {
+    seen, bye, tick, start, stop, stopping: () => fired,
+    size: () => clients.size, has: (id) => clients.has(id),
+  };
 }

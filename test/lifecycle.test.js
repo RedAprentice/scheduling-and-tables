@@ -129,3 +129,11 @@ test('start twice then stop leaves no running interval', async () => {
   await new Promise((resolve) => setTimeout(resolve, 40));
   assert.equal(clockReads, readsAtStop);
 });
+
+test('stopping() turns true once onIdle has fired', () => {
+  const { lc, state, advance } = setup();
+  assert.equal(lc.stopping(), false);
+  advance(120000);
+  assert.equal(state.idle, 1);
+  assert.equal(lc.stopping(), true);
+});

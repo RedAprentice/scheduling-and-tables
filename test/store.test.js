@@ -86,6 +86,31 @@ test('an outside edit during a write is merged, not lost', async () => {
   });
 });
 
+test('an outside write during the backup is retried, not overwritten', async () => {
+  await withDir({}, async (dir) => {
+    const attempts = [];
+    const afterBackup = async (attempt) => {
+      attempts.push(attempt);
+      if (attempt !== 1) return;
+      const data = JSON.parse(await readFile(dir));
+      data.items.find(i => i.id === 'ex1002').notes = 'outside during backup';
+      await fs.writeFile(file(dir), JSON.stringify(data, null, 2) + '\n');
+    };
+    const store = createStore({ dataDir: dir, afterBackup });
+    await store.init();
+    const before = await readFile(dir);
+    await store.applyOps(setTitle('ex1001', 'Renamed'));
+    const backups = await Promise.all((await listBackups(dir))
+      .map(name => fs.readFile(path.join(dir, 'backups', name), 'utf8')));
+    const data = JSON.parse(await readFile(dir));
+    assert.equal(data.items.find(i => i.id === 'ex1001').title, 'Renamed');
+    assert.equal(data.items.find(i => i.id === 'ex1002').notes, 'outside during backup');
+    assert.deepEqual(attempts, [1, 2]);
+    assert.equal(backups.filter(text => text === before).length, 2, 'init and first attempt, not repeated');
+    assert.ok(backups.some(text => text.includes('outside during backup')), 'outside text backed up');
+  });
+});
+
 test('gives up after 3 changing attempts', async () => {
   await withDir({}, async (dir) => {
     let count = 0;

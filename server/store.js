@@ -58,7 +58,7 @@ function parseFile({ raw, mtimeMs }) {
 /** File-backed task store: atomic writes, backups, merge-on-conflict. */
 export function createStore({
   dataDir, backupKeep = 50, log = nullLog, now = () => new Date(),
-  rename = fs.rename, afterTmpWrite = async () => {},
+  rename = fs.rename, afterTmpWrite = async () => {}, afterBackup = async () => {},
 }) {
   const file = path.join(dataDir, 'tasks.json');
   const tmpFile = `${file}.tmp`;
@@ -140,13 +140,14 @@ export function createStore({
     }
   }
 
-  async function attemptWrite(ops, attempt) {
+  async function attemptWrite(ops, attempt, saved) {
     const found = await readFileAndVersion(file);
     if (found === null) throw new StoreError(409, NOT_FOUND);
     const hasKnownText = known?.raw != null;
     const changedOutside = hasKnownText && known.version !== found.version;
     if (changedOutside) {
-      await backup(known.raw);
+      if (!saved.has(known.raw)) await backup(known.raw);
+      saved.add(known.raw);
       log.info('tasks.json changed outside the page; backed up the last known content');
       known = { version: found.version, raw: found.raw };
     }
@@ -159,6 +160,9 @@ export function createStore({
     await fs.writeFile(tmpFile, serialize(data));
     const newVersion = versionOf(await fs.stat(tmpFile));
     await afterTmpWrite(attempt);
+    if (!saved.has(found.raw)) await backup(found.raw);
+    saved.add(found.raw);
+    await afterBackup(attempt);
     let current = 'missing';
     try {
       current = versionOf(await fs.stat(file));
@@ -166,16 +170,16 @@ export function createStore({
       if (err.code !== 'ENOENT') throw err;
     }
     if (current !== found.version) return null;
-    await backup(found.raw);
     await renameWithRetry();
     known = { version: newVersion, raw: serialize(data) };
     return { version: newVersion, data, added: applied.added };
   }
 
   async function doApply(ops) {
+    const saved = new Set(); // texts already backed up by this call
     try {
       for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-        const result = await attemptWrite(ops, attempt);
+        const result = await attemptWrite(ops, attempt, saved);
         if (result) return result;
       }
       throw new StoreError(409, 'tasks.json kept changing; try again');

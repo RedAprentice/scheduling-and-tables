@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "ex1001",
+      "table": "stories",
+      "ref": "US 1001",
+      "title": "Example login page",
+      "status": "in_progress",
+      "focus": "active",
+      "nextStep": "Address review comments",
+      "links": "PR #1 https://example.com/pr/1",
+      "notes": "",
+      "created": "2026-12-01T09:00:00.000Z",
+      "updated": "2026-12-10T14:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "ex1002",
+      "table": "stories",
+      "ref": "US 1002",
+      "title": "Example password reset",
+      "status": "waiting",
+      "focus": "monitor",
+      "nextStep": "Wait for QA sign-off",
+      "links": "",
+      "notes": "Merge after QA.",
+      "created": "2026-12-02T09:00:00.000Z",
+      "updated": "2026-12-09T16:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "ex2001",
+      "table": "projects",
+      "ref": "",
+      "title": "Example CI cleanup",
+      "status": "todo",
+      "focus": "none",
+      "nextStep": "Pick a first job to trim",
+      "links": "",
+      "notes": "",
+      "created": "2026-12-03T09:00:00.000Z",
+      "updated": "2026-12-03T09:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "ex2002",
+      "table": "projects",
+      "ref": "",
+      "title": "Example dev tool",
+      "status": "done",
+      "focus": "none",
+      "nextStep": "",
+      "links": "https://example.com/tool",
+      "notes": "Shipped.",
+      "created": "2026-12-04T09:00:00.000Z",
+      "updated": "2026-12-08T11:00:00.000Z",
+      "archived": false
+    }
+  ]
+}
